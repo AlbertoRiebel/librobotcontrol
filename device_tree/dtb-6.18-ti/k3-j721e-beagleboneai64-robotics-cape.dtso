@@ -155,7 +155,7 @@
 	/* LEDs & Buttons
 	 * P8_7 / P8_8 are intentionally NOT here: they are LED_RED / LED_GRN on
 	 * the original cape but INT_BMP / FSYNC on the updated cape, so they are
-	 * defined by the cape-specific overlays (-bmp280 / -bmp390).
+	 * defined by the cape-specific overlays (-original / -updated).
 	 */
 	leds_pins_default: leds-pins-default {
 		pinctrl-single,pins = <
@@ -374,6 +374,26 @@
 		swap_input = <0>;
 		invert_qa = <0>;
 		invert_qb = <0>;
+	};
+
+	/*
+	 * In order to bypass the need for root permissions to access the shared memory of the ICSSGs (CAP_SYS_RAWIO restricts
+	 * /dev/mem access to root only), the kernel's uio_pdrv_genirq driver exposes the shared RAM in /dev/uio*. It is enabled
+	 * with the of_id=generic-uio module option (see services/pru_ai64/uio/). It does not use interrupts. The linux,uio-name
+	 * property defines the name of the UIO device (/sys/class/uio/uioN/name); the udev rule uses it to create
+	 * /dev/rc_pru_icssg0 and /dev/rc_pru_icssg1. The name is declared explicitly so that changes across kernel updates do not
+	 * affect the rule.
+	 */
+	rc_pru_icssg0_uio: rc-pru-icssg0@b010000 {
+		compatible = "generic-uio";
+		linux,uio-name = "rc-pru-icssg0";
+		reg = <0x00 0x0b010000 0x00 0x10000>;	/* Shared RAM of ICSSG0 (64 KB): servos and encoders */
+	};
+
+	rc_pru_icssg1_uio: rc-pru-icssg1@b110000 {
+		compatible = "generic-uio";
+		linux,uio-name = "rc-pru-icssg1";
+		reg = <0x00 0x0b110000 0x00 0x10000>;	/* Shared RAM of ICSSG1 (64 KB): DSM and GPS */
 	};
 };
 
