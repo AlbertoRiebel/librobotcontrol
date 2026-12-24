@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <rc/pru.h>
+#include "pru_ai64.h"
 
 int rc_pru_start(int ch, const char* fw_name)
 {
@@ -23,5 +24,10 @@ int rc_pru_stop(int ch)
 
 volatile uint32_t* rc_pru_shared_mem_ptr(void)
 {
+        /* AI-64: ICSSG0 shared RAM (for servos and encoders); stays mapped until the program exits */
+        if(rc_pru_ai64_is_board()){
+                if(rc_pru_ai64_open() == -1) return NULL;
+                return rc_pru_ai64_shram(0);
+        }
         return NULL;
 }

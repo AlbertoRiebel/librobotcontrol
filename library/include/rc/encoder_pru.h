@@ -65,6 +65,18 @@ int rc_encoder_pru_read(void);
  */
 int rc_encoder_pru_write(int pos);
 
+/**
+ * PRU encoder functions with channel selection. On the BeagleBone AI-64, channels 3 and 4 are available (channels 1 and 2
+ * use the SoC eQEP counters). On all other boards, only channel 4 exists and these functions wrap it.
+ * The existing rc_encoder_pru_init/cleanup/read/write functions operate on channel 4.
+ *
+ * @param[in]  ch   channel (3 or 4)
+ * @return     init: 0 or -1; read: the count (or -1 on error); write: 0 or -1.
+ */
+int  rc_encoder_pru_channel_init(int ch);
+void rc_encoder_pru_channel_cleanup(int ch);
+int  rc_encoder_pru_channel_read(int ch);
+int  rc_encoder_pru_channel_write(int ch, int pos);
 
 #ifdef __cplusplus
 }

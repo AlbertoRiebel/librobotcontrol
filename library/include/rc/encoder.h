@@ -8,6 +8,9 @@
  * Cape and BeagleBone Blue are counted using the Sitara's eQEP counter. Channel
  * 4 is counted with the PRU.
  *
+ * On the BeagleBone AI-64 there are two eQEP counters and two PRU counters: channels
+ * 1-2 are counted with the eQEP and channels 3-4 with the PRU.
+ *
  *
  * @author     James Strawson
  * @date       5/12/2018
