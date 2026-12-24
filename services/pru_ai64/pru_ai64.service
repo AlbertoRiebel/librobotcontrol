@@ -1,0 +1,12 @@
+[Unit]
+Description=Robotics Cape firmwares on the BeagleBone AI-64 PRUs
+After=local-fs.target systemd-modules-load.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/rc_pru_ai64 start
+ExecStop=/usr/bin/rc_pru_ai64 stop
+
+[Install]
+WantedBy=multi-user.target

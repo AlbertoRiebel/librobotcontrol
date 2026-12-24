@@ -1,0 +1,7 @@
+# Non-root access to the AI-64 ICSSG shared RAM (servos, encoders, DSM, and GPS).
+# The UIO devices are created by the rc-pru-icssg0 / rc-pru-icssg1 nodes in the cape overlay (uio_pdrv_genirq uses the node's
+# linux,uio-name property as the device name). A fixed-name symlink and group permissions are assigned to them.
+# The group is users (a group the regular debian user belongs to), allowing non-root programs to open them. The uio0/uio1 indices
+# change across boots; the library uses these fixed-name symlinks. If you prefer a different group, change it here.
+SUBSYSTEM=="uio", ATTR{name}=="rc-pru-icssg0", SYMLINK+="rc_pru_icssg0", GROUP="users", MODE="0660"
+SUBSYSTEM=="uio", ATTR{name}=="rc-pru-icssg1", SYMLINK+="rc_pru_icssg1", GROUP="users", MODE="0660"

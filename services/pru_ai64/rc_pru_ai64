@@ -1,0 +1,56 @@
+#!/bin/sh
+# Starts and stops the robotics cape firmwares on the BeagleBone AI-64 ICSSG PRUs.
+# remoteproc indices can change across boots, so they are looked up by name rather than index.
+#   rc_pru_ai64 start | stop | restart | status
+RPROC=${RC_SYSFS:-/sys/class/remoteproc}
+FWDIR=${RC_FWDIR:-/lib/firmware}
+CORES="b034000.pru:robotics-cape-encoders.fw b038000.pru:robotics-cape-servos.fw b134000.pru:robotics-cape-dsm.fw b138000.pru:robotics-cape-gps.fw"
+
+find_rproc(){
+	for d in "$RPROC"/remoteproc*; do
+		[ -r "$d/name" ] && [ "$(cat "$d/name")" = "$1" ] && { echo "$d"; return 0; }
+	done
+	return 1
+}
+wait_for(){	# remoteproc devices may take a few seconds to appear at boot
+	n=0
+	while [ $n -lt 100 ]; do
+		d=$(find_rproc "$1") && { echo "$d"; return 0; }
+		sleep 0.1; n=$((n+1))
+	done
+	return 1
+}
+start_all(){
+	rc=0
+	for c in $CORES; do
+		name=${c%%:*}; fw=${c##*:}
+		d=$(wait_for "$name") || { echo "rc_pru_ai64: remoteproc $name did not appear"; rc=1; continue; }
+		if [ "$(cat "$d/state")" = "running" ]; then echo "$name: already running"; continue; fi
+		[ -f "$FWDIR/$fw" ] || { echo "rc_pru_ai64: missing $FWDIR/$fw (run 'make install' in pru_firmware_ai64)"; rc=1; continue; }
+		echo "$fw" > "$d/firmware" || { echo "rc_pru_ai64: failed to set firmware for $name"; rc=1; continue; }
+		echo start > "$d/state" || { echo "rc_pru_ai64: failed to start $name (check dmesg)"; rc=1; continue; }
+		echo "$name: $fw started"
+	done
+	return $rc
+}
+stop_all(){
+	for c in $CORES; do
+		name=${c%%:*}
+		d=$(find_rproc "$name") || continue
+		[ "$(cat "$d/state")" = "running" ] && { echo stop > "$d/state"; echo "$name: stopped"; }
+	done
+	return 0
+}
+status_all(){
+	for c in $CORES; do
+		name=${c%%:*}; fw=${c##*:}
+		if d=$(find_rproc "$name"); then echo "$name ($fw): $(cat "$d/state")"; else echo "$name ($fw): not found"; fi
+	done
+}
+case "$1" in
+	start)   start_all ;;
+	stop)    stop_all ;;
+	restart) stop_all; start_all ;;
+	status)  status_all ;;
+	*) echo "usage: rc_pru_ai64 start|stop|restart|status"; exit 2 ;;
+esac

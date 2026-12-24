@@ -1,0 +1,3 @@
+# Non-root access to the eQEP counters (encoders 1 and 2): the counter subsystem sysfs attributes (count0/count, enable, ceiling)
+# are root-only by default. Grant read and write permissions to the users group (same as the PRU UIO devices, see 99-rc-pru-ai64.rules).
+SUBSYSTEM=="counter", KERNEL=="counter[0-9]*", ACTION=="add", RUN+="/bin/sh -c 'chgrp -R users /sys%p && chmod -R g=u /sys%p'"
